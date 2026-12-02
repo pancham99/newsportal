@@ -116,7 +116,7 @@ export default function LatestNewsGrid({ news = [] }) {
             संपर्क करें
           </p> */}
           <a
-            href="https://manipalonlinedegrees.com/?utm_source=google&utm_medium=DG&utm_campaign=DLP_MUJ_DG_Gmail_Nov_26&utm_id=SubDomain&utm_term=&gad_source=0&gad_campaignid=24454971512&gclid=Cj0KCQiAk_DXBhCoARIsAHE-omPx3VF6aF0m6PVIipEhbrVr3AAjE7-TrhoNOe0CoD-luE12e45w-oEaAuZGEALw_wcB"
+            href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=25NOV26EMAIL"
             target="_blank"
             rel="noopener noreferrer"
             // onClick={() => {
@@ -126,7 +126,7 @@ export default function LatestNewsGrid({ news = [] }) {
             className="h-full w-full"
           >
             <Image
-              src="/manipal_university.jpg"
+              src="/netmeds.png"
               alt="Gmail Icon"
               width={330}
               height={220}
