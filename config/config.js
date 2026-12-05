@@ -10,7 +10,6 @@ export const getBaseApiUrl = () => {
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]') {
             return 'http://localhost:5001';
         }
-
         // 2. Local network LAN IP testing (e.g. 192.168.29.102 or 10.x.x.x)
         if (
             /^192\.168\.\d+\.\d+$/.test(hostname) ||
@@ -20,7 +19,6 @@ export const getBaseApiUrl = () => {
             const protocol = window.location.protocol;
             return `${protocol}//${hostname}:5001`;
         }
-
         // 3. Deployed production / Mobile web browsing on topbriefing.in
         return LIVE_API_URL;
     }
