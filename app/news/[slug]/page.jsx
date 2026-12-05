@@ -250,7 +250,7 @@ const Details = async ({ params }) => {
                                             className="h-full w-full flex justify-center"
                                         >
                                             <Image
-                                                src="/malaysiaairlines.jpg"
+                                                src="/netmeds+_free.png"
                                                 alt="Gmail Icon"
                                                 width={330}
                                                 height={220}
