@@ -6,7 +6,6 @@ export const getBaseApiUrl = () => {
     }
     if (typeof window !== 'undefined' && window.location && window.location.hostname) {
         const hostname = window.location.hostname;
-
         // 1. Localhost PC testing
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]') {
             return 'http://localhost:5001';
