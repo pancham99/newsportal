@@ -116,7 +116,7 @@ export default function LatestNewsGrid({ news = [] }) {
             संपर्क करें
           </p> */}
           <a
-            href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=25NOV26EMAIL"
+            href="https://www.suas.ac.in/Campaign/mba_admissions/?L_mx_Group=MBA&utm_source=GoogleAds&utm_maedium=DigitalReach&utm_campaign=D_Gen&L_mx_utm_keyword=&gad_source=0&gad_campaignid=24532278427&gclid=CjwKCAiA_vPYBhA4EiwAiexW8ldSdXgvnatoZFDN1FwxHO5jjf21VrXOBexcyBkrgOzTS530YLratxoC2tkQAvD_BwE"
             target="_blank"
             rel="noopener noreferrer"
             // onClick={() => {
@@ -126,7 +126,7 @@ export default function LatestNewsGrid({ news = [] }) {
             className="h-full w-full"
           >
             <Image
-              src="/netmeds.png"
+              src="/mba_admissions.jpg"
               alt="Gmail Icon"
               width={330}
               height={220}
