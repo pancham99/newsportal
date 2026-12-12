@@ -239,8 +239,8 @@ const Details = async ({ params }) => {
 
                                          <div className="bg-white p-3 rounded-sm">
                                         <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        <a
-                                            href="https://www.malaysiaairlines.com/in/en/promotions/black-friday-travel-deals.html?cid=gdg|IN2026AO|goo|Black_Friday_Thailand|ppla|alw|in|pros_contextual|en|campaign|mh|conv_selectflight&gad_source=0&gad_campaignid=24097348012&gclid=Cj0KCQiAiJXYBhD_ARIsAAx2AHnuzHfH_OnU7n8iwXLg7uhRHuqInaYjeHaxUHR2VBzq5sktVIiMfEAaAqKhEALw_wcB"
+                                        {/* <a
+                                            href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=MSW06DEC26EMAIL"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             // onClick={() => {
@@ -250,14 +250,14 @@ const Details = async ({ params }) => {
                                             className="h-full w-full flex justify-center"
                                         >
                                             <Image
-                                                src="/malaysiaairlines.jpg"
+                                                src="/netmeds+_free.png"
                                                 alt="Gmail Icon"
                                                 width={330}
                                                 height={220}
                                                 className="inline-block object-contain h-96 w-96 flex justify-center"
                                             />
 
-                                        </a>
+                                        </a> */}
 
                                         {/* <AdBanner
                                             adSlot="8002892607"
@@ -303,7 +303,7 @@ const Details = async ({ params }) => {
                                     {/* ── Sidebar sticky ad ── */}
                                     <div className="bg-white p-3 rounded-sm">
                                         <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        <a
+                                        {/* <a
                                             href="https://tarcdevelopersgurgaon.com/discovery/?utm_source=google&utm_medium=demandgen&utm_campaignid=24407378317&utm_campaign=Tarc-ishva-DG-(IM)&utm_adgroupid=203102465162&utm_adid=829632448521&utm_targetid=&utm_device=c&utm_loc_interest=9075215&utm_loc_physical=9061779&gclid=Cj0KCQiAiJXYBhD_ARIsAAx2AHk8bX4Rxl3WCNP1vvgs-06WO8RLNViQ2NASCJY_Fnm9aNEgbe6D20gaAgNqEALw_wcB&gad_source=0&gad_campaignid=24407378317"
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -321,13 +321,13 @@ const Details = async ({ params }) => {
                                                 className="inline-block object-contain h-full w-full"
                                             />
 
-                                        </a>
+                                        </a> */}
 
-                                        {/* <AdBanner
+                                        <AdBanner
                                             adSlot="8002892607"
                                             adFormat="vertical"
                                             style={{ minHeight: 250 }}
-                                        /> */}
+                                        />
                                     </div>
                                 </div>
                             </div>
