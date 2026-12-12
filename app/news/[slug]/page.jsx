@@ -239,7 +239,7 @@ const Details = async ({ params }) => {
 
                                          <div className="bg-white p-3 rounded-sm">
                                         <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        {/* <a
+                                        <a
                                             href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=MSW06DEC26EMAIL"
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -257,7 +257,7 @@ const Details = async ({ params }) => {
                                                 className="inline-block object-contain h-96 w-96 flex justify-center"
                                             />
 
-                                        </a> */}
+                                        </a>
 
                                         {/* <AdBanner
                                             adSlot="8002892607"
