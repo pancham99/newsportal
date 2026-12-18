@@ -115,13 +115,11 @@ export default function LatestNewsGrid({ news = [] }) {
           <p className="text-sm font-semibold text-gray-700 mb-3">
             संपर्क करें
           </p> */}
-          <a
+          {/* <a
             href="https://www.suas.ac.in/Campaign/mba_admissions/?L_mx_Group=MBA&utm_source=GoogleAds&utm_maedium=DigitalReach&utm_campaign=D_Gen&L_mx_utm_keyword=&gad_source=0&gad_campaignid=24532278427&gclid=CjwKCAiA_vPYBhA4EiwAiexW8ldSdXgvnatoZFDN1FwxHO5jjf21VrXOBexcyBkrgOzTS530YLratxoC2tkQAvD_BwE"
             target="_blank"
             rel="noopener noreferrer"
-            // onClick={() => {
-            //   navigator.clipboard?.writeText("topbriefing@gmail.com");
-            // }}
+           
             title="Click to compose email in Gmail"
             className="h-full w-full"
           >
@@ -133,7 +131,7 @@ export default function LatestNewsGrid({ news = [] }) {
               className="inline-block object-contain h-full w-full"
             />
             
-          </a>
+          </a> */}
         </div>
       </div>
     </section>
