@@ -98,7 +98,7 @@ const AboutUs = () => {
                         {/* <p className="text-sm text-gray-500 mt-2">MA Journalism, DU </p> */}
                     </div>
 
-                    <div className="bg-gray-50 rounded-xl shadow p-6">
+                    {/* <div className="bg-gray-50 rounded-xl shadow p-6">
                         <div className='flex justify-center '>
                             <Image src="/cto.jpeg" alt="CEO" width={100} height={100} className="rounded-full mb-4 flex justify-center" />
                         </div>
@@ -111,7 +111,7 @@ const AboutUs = () => {
                             text={`Madhusudan is a skilled Project Leader in the Information Technology (IT) industry and an integral member of the leadership team at Top Briefing. With extensive experience in leading technology-driven projects, he specializes in project planning, team management, process optimization, and delivering high-quality solutions.Throughout his career, Madhusudan has successfully managed cross-functional teams, coordinated complex projects, and ensured the timely delivery of business objectives. His expertise in project management, stakeholder communication, risk assessment, and strategic planning enables him to lead projects with efficiency and precision.At Top Briefing, Madhusudan contributes to the platform's technological growth and operational excellence. He works closely with development, editorial, and creative teams to improve digital infrastructure, streamline workflows, and support innovation. His leadership helps ensure that the platform remains reliable, scalable, and focused on delivering the best experience for its readers. Known for his analytical thinking, problem-solving abilities, and collaborative leadership style, Madhusudan is passionate about leveraging technology to drive innovation and business growth. He believes that successful projects are built on strong teamwork, effective communication, and a commitment to continuous improvement.With a vision for excellence and a dedication to innovation, Madhusudan continues to play a key role in helping Top Briefing grow into one of India's most trusted and technologically advanced digital news platforms.`}
                         />
                         <p className="text-lg text-blue-600 font-semibold mt-2">B.tech(computer science and engineering)</p>
-                    </div>
+                    </div> */}
 
 
                 </div>
