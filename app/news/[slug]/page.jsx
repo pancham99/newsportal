@@ -301,13 +301,11 @@ const Details = async ({ params }) => {
                                     {/* ── Sidebar sticky ad ── */}
                                     <div className="bg-white p-3 rounded-sm">
                                         <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        <a
+                                        {/* <a
                                             href="https://tarcdevelopersgurgaon.com/discovery/?utm_source=google&utm_medium=demandgen&utm_campaignid=24407378317&utm_campaign=Tarc-ishva-DG-(IM)&utm_adgroupid=203102465162&utm_adid=829632448521&utm_targetid=&utm_device=c&utm_loc_interest=9075215&utm_loc_physical=9061779&gclid=Cj0KCQiAiJXYBhD_ARIsAAx2AHk8bX4Rxl3WCNP1vvgs-06WO8RLNViQ2NASCJY_Fnm9aNEgbe6D20gaAgNqEALw_wcB&gad_source=0&gad_campaignid=24407378317"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            // onClick={() => {
-                                            //   navigator.clipboard?.writeText("topbriefing@gmail.com");
-                                            // }}
+                                            
                                             title="Click to compose email in Gmail"
                                             className="h-full w-full"
                                         >
@@ -319,7 +317,7 @@ const Details = async ({ params }) => {
                                                 className="inline-block object-contain h-full w-full"
                                             />
 
-                                        </a>
+                                        </a> */}
 
                                         <AdBanner
                                             adSlot="8002892607"
