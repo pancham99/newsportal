@@ -106,6 +106,8 @@ export default async function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, websiteSchema]) }}
         />
+
+
         <AuthProvider>
           <Header />
           <main>
@@ -119,7 +121,9 @@ export default async function RootLayout({ children }) {
         </AuthProvider>
 
         {/* Deferred Google AdSense loading */}
-        <AdSenseScript />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8439565499673815"
+     crossorigin="anonymous"></script>
+        {/* <AdSenseScript /> */}
       </body>
     </html>
   );

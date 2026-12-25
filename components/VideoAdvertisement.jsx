@@ -70,7 +70,7 @@ const VideoAdvertisement = ({
 
                         <div className="bg-white p-3 rounded-sm">
                             <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                            <a
+                            {/* <a
                                 href="https://www.hostinger.com/in/self-hosted-n8n?utm_source=google&utm_medium=cpc&utm_id=22643775581&utm_campaign=Intent-VAC-DemandGen-VPS-OS|NT:YouTube|Lang:EN|LO:IN&utm_term=180254369443&utm_content=829966007168&gad_source=0&gad_campaignid=22643775581&gclid=CjwKCAiA54PZBhAqEiwAqaOYd9tVeNDLf9w5ZrksXf5qPEs8pdAPP2WVOXPwHWtDlBQJhAPoDbVSZhoC4h8QAvD_BwE"
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -86,7 +86,7 @@ const VideoAdvertisement = ({
                                     className="inline-block object-contain h-full w-full"
                                 />
 
-                            </a>
+                            </a> */}
 
                           
                         </div>
