@@ -75,7 +75,6 @@ export default async function RootLayout({ children }) {
     description: 'Top Briefing is India\'s trusted Hindi news portal covering breaking news, politics, sports, entertainment, technology and more.',
     inLanguage: 'hi',
   };
-
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -122,7 +121,7 @@ export default async function RootLayout({ children }) {
 
         {/* Deferred Google AdSense loading */}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8439565499673815"
-     crossorigin="anonymous"></script>
+          crossorigin="anonymous"></script>
         {/* <AdSenseScript /> */}
       </body>
     </html>
