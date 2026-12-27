@@ -1,23 +1,9 @@
 import Link from 'next/link'
 import React from 'react'
-import { base_api_url } from "../config/config"
+import { fetchApi } from "../utils/api"
 
 const Category = async ({ titleStyle }) => {
-    let categories = [];
-    try {
-        const res = await fetch(`${base_api_url}/api/category/all`, {
-            next: {
-                revalidate: 5
-            }
-        });
-        if (res.ok) {
-            const data = await res.json();
-            categories = data?.categories || [];
-        }
-    } catch (error) {
-        console.error("Category fetch error:", error.message);
-    }
-
+    const categories = (await fetchApi("/api/category/all"))?.categories || [];
 
     return (
         <div className='w-full flex flex-col gap-y-[14px]'>

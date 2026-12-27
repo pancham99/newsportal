@@ -1,35 +1,44 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
+const CACHE_TTL = 60 * 1000;
+const requests = new Map(); // url -> { time, promise }
+
+// Components asking for the same URL share one request for up to a minute.
+function fetchShared(url) {
+  const hit = requests.get(url);
+  if (hit && Date.now() - hit.time < CACHE_TTL) return hit.promise;
+
+  const promise = axios.get(url).then((res) => res.data);
+  requests.set(url, { time: Date.now(), promise });
+  promise.catch(() => requests.delete(url)); // let failed requests be retried
+  return promise;
+}
+
 function useFetch(url) {
-  const [data, setData] = useState(null);        // Data state
-  const [loading, setLoading] = useState(true);  // Loading state
-  const [error, setError] = useState(null);      // Error state
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const source = axios.CancelToken.source();
+    let active = true;
     setLoading(true);
     setError(null);
 
-    axios.get(url, {
-      cancelToken: source.token
-    })
-    .then(res => {
-      setData(res.data);       
-      setLoading(false);      
-    })
-    .catch(err => {
-      if (axios.isCancel(err)) {
-        console.log('Request cancelled:', err.message);
-      } else {
-        setError(err);   
-        setLoading(false);
-      }
-    });
-    return () => {
-      source.cancel('Operation cancelled by the user.');
-    };
+    fetchShared(url)
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((err) => {
+        if (active) setError(err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
+    return () => {
+      active = false;
+    };
   }, [url]);
 
   return { data, loading, error };

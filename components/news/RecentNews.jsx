@@ -1,26 +1,13 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import useFetch from '../../hooks/useFetch';
 import { base_api_url } from "../../config/config"
 import NewsCard from './items/NewsCard';
 
 const RecentNews = () => {
 
-    const [recent, setRecent] = useState([])
-
-    const get_recent = async () => {
-        try {
-            const res = await fetch(`${base_api_url}/api/news/recent/news`)
-            const data = await res.json()
-            setRecent(data.recentNews)  // <-- यहाँ पर fix किया है
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
-    useEffect(() => {
-        get_recent()
-    }, [])
+    const { data } = useFetch(`${base_api_url}/api/news/recent/news`)
+    const recent = data?.recentNews || []
 
     return (
         <div className="w-full">

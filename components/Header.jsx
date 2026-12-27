@@ -9,8 +9,6 @@ import { FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { IoLogoYoutube } from "react-icons/io";
 import { IoSearchOutline, IoClose } from "react-icons/io5";
 import { HiMenu } from "react-icons/hi";
-import { base_api_url } from '../config/config';
-import useFetch from '../hooks/useFetch';
 import { useAuth } from '../context/AuthContext';
 
 const navMenuList = [
@@ -24,7 +22,7 @@ const navMenuList = [
     { name: "मनोरंजन", slug: "मनोरंजन" },
     { name: "यात्रा", slug: "यात्रा" }
 ];
-const Header = () => {
+const Header = ({ categories = [] }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { user: authUser, logout: authLogout, openModal, city } = useAuth();
@@ -37,11 +35,6 @@ const Header = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [selectedState, setSelectedState] = useState('');
     const [currentTime, setCurrentTime] = useState('');
-
-    const { data } = useFetch(`${base_api_url}/api/category/all`);
-
-    const categories = data?.categories || [];
-    // console.log(categories, "categories")
 
     const [mounted, setMounted] = useState(false);
 
