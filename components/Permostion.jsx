@@ -1,23 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import useFetch from '../hooks/useFetch';
 import bgimage from '../assets/image.jpeg';
 import { base_api_url } from "../config/config"
 
 const Permostion = () => {
-    const [permostion, setPermostion] = useState([]);
-    // console.log('Permostion component rendered', permostion);
-
-    const get_permostion = async () => {
-        try {
-            const res = await fetch(`${base_api_url}/api/banner/getall`);
-            const data = await res.json();
-            // console.log('Fetched banners:', data);
-            setPermostion(data.banners);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const { data } = useFetch(`${base_api_url}/api/banner/getall`);
+    const permostion = data?.banners || [];
 
     // ⬇️ Find banner that is active
     const bannerItem = permostion?.find(
@@ -26,10 +16,6 @@ const Permostion = () => {
 
  
     const bannerImage = bannerItem?.image || (typeof bgimage === 'string' ? bgimage : bgimage?.src);
-
-    useEffect(() => {
-        get_permostion();
-    }, []);
 
     return (
         <div

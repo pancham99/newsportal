@@ -1,7 +1,7 @@
 // REMOVE 'use client'
 
 import React from 'react'
-import { base_api_url } from '../../../../config/config'
+import { fetchApi } from '../../../../utils/api'
 import SimpleDetailsNewsCard from '../../../../components/news/items/SimpleDetailsNewsCard'
 import Search from '../../../../components/Search'
 import Title from '../../../../components/Title'
@@ -11,8 +11,9 @@ import VideoPlayer from '../../../../components/VideoPlayer'
 import Advertisement from '../../../../components/Advertisement'
 
 export async function generateMetadata({ params }) {
-    const decodedState = decodeURIComponent(params.state)
-    const canonicalUrl = `https://topbriefing.in/news/state/${params.state}`
+    const { state } = await params
+    const decodedState = decodeURIComponent(state)
+    const canonicalUrl = `https://topbriefing.in/news/state/${state}`
 
     return {
         title: `${decodedState} समाचार - ताजा हिंदी खबरें | Top Briefing`,
@@ -54,22 +55,13 @@ export async function generateMetadata({ params }) {
 }
 
 async function getNewsByState(stateName) {
-    try {
-        const res = await fetch(`${base_api_url}/api/news/state/${stateName}`, {
-            cache: 'no-store',
-        });
-        if (res.ok) {
-            const data = await res.json();
-            return data.news || [];
-        }
-    } catch (error) {
-        console.error(`Error fetching news for state ${stateName}:`, error.message);
-    }
-    return [];
+    const data = await fetchApi(`/api/news/state/${encodeURIComponent(stateName)}`, 60);
+    return data?.news || [];
 }
 
 const Page = async ({ params }) => {
-    const decodedCategory = decodeURIComponent(params.state);
+    const { state } = await params;
+    const decodedCategory = decodeURIComponent(state);
     const news = await getNewsByState(decodedCategory);
 
     const breadcrumbSchema = {
@@ -77,7 +69,7 @@ const Page = async ({ params }) => {
         '@type': 'BreadcrumbList',
         itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://topbriefing.in' },
-            { '@type': 'ListItem', position: 2, name: decodedCategory, item: `https://topbriefing.in/news/state/${params.state}` },
+            { '@type': 'ListItem', position: 2, name: decodedCategory, item: `https://topbriefing.in/news/state/${state}` },
         ],
     };
 
@@ -86,7 +78,7 @@ const Page = async ({ params }) => {
         '@type': 'CollectionPage',
         name: `${decodedCategory} समाचार - Top Briefing`,
         description: `${decodedCategory} राज्य की ताजा खबरें, ब्रेकिंग न्यूज़ और लाइव अपडेट।`,
-        url: `https://topbriefing.in/news/state/${params.state}`,
+        url: `https://topbriefing.in/news/state/${state}`,
         mainEntity: {
             '@type': 'ItemList',
             numberOfItems: news.length,

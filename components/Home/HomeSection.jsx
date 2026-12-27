@@ -9,9 +9,8 @@ import LatestNewsGrid from './LatestNewsGrid';
 import CategoryGridSection from './CategoryGridSection';
 import VideoUpdatesSection from './VideoUpdatesSection';
 import TopBanner from './TopBanner';
-import BigStoryBanner from './BigStoryBanner';
 import HeroSlider from './HeroSlider';
-import { base_api_url } from '../../config/config';
+import { fetchApi } from '../../utils/api';
 import { getImageUrl } from '../../utils/imageUrl';
 
 // Fallback data matching reference image exact text
@@ -85,81 +84,21 @@ const defaultTrendingList = [
 ];
 
 const Home = async ({ news = {} }) => {
-  // Fetch latest, breaking, and trending API data safely
-  let latestNews = [];
-  let breakingNews = [];
-  let trendingNews = [];
-  let hestorys = [];
+  const [latestData, breakingData, trendingData, bannerData] = await Promise.all([
+    fetchApi("/api/latest/news"),
+    fetchApi("/api/breaking"),
+    fetchApi("/api/trending"),
+    fetchApi("/api/banner/getall"),
+  ]);
 
-
-  try {
-    const fetchOptions = {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(8000),
-    };
-
-    const [latestResult, breakingResult, trendingResult, hestoryResult] = await Promise.allSettled([
-      fetch(`${base_api_url}/api/latest/news`, fetchOptions),
-      fetch(`${base_api_url}/api/breaking`, fetchOptions),
-      fetch(`${base_api_url}/api/trending`, fetchOptions),
-      fetch(`${base_api_url}/api/hestory`, fetchOptions),
-    ]);
-
-    if (latestResult.status === "fulfilled" && latestResult.value.ok) {
-      const data = await latestResult.value.json();
-      latestNews = data?.latestNews || [];
-    }
-
-    if (breakingResult.status === "fulfilled" && breakingResult.value.ok) {
-      const data = await breakingResult.value.json();
-      breakingNews = data?.news || [];
-    }
-
-    if (trendingResult.status === "fulfilled" && trendingResult.value.ok) {
-      const data = await trendingResult.value.json();
-      trendingNews = data?.news || [];
-    }
-
-    if (hestoryResult.status === "fulfilled" && hestoryResult.value.ok) {
-      const data = await hestoryResult.value.json();
-      hestorys = data?.news || [];
-    }
-  } catch (err) {
-    console.error("Parallel API fetch error", err);
-  }
-
-
-
-  let desktopBanners = null;
-  let MobileBanners = null;
-
-  try {
-    const news_data = await fetch(`${base_api_url}/api/banner/getall`, {
-      next: {
-        revalidate: 300,
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (news_data.ok) {
-      const { banners } = await news_data.json();
-      desktopBanners = banners?.find(
-        (banner) => banner.device === "desktop" && banner.status === "active"
-      );
-      MobileBanners = banners?.find(
-        (banner) => banner.device === "mobile"
-      );
-    }
-  } catch (err) {
-    console.error("[HomeSection] Failed to fetch banners:", err.message);
-  }
-
-
-
-
-
-
-
+  const latestNews = latestData?.latestNews || [];
+  const breakingNews = breakingData?.news || [];
+  const trendingNews = trendingData?.news || [];
+  const banners = bannerData?.banners || [];
+  const desktopBanners = banners.find(
+    (banner) => banner.device === "desktop" && banner.status === "active"
+  );
+  const MobileBanners = banners.find((banner) => banner.device === "mobile");
 
   // Format data with fallbacks matching reference screenshot
   const heroMainItem = latestNews[0] || defaultHeroMain;
@@ -186,8 +125,6 @@ const Home = async ({ news = {} }) => {
         </div>
       </a>
 
-
-      {/* <BigStoryBanner news={hestorys} /> */}
 
       {desktopBanners?.image && (
         <div className='w-full h-[200px] mt-4 hidden md:block'>

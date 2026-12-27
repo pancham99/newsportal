@@ -5,7 +5,7 @@ import SimpleDetailsNewsCard from '../../../../components/news/items/SimpleDetai
 import PopularNews from '../../../../components/news/PopularNews'
 import Search from '../../../../components/Search'
 import Title from '../../../../components/Title'
-import { base_api_url } from '../../../../config/config'
+import { fetchApi } from '../../../../utils/api'
 import VideoPlayer from '../../../../components/VideoPlayer'
 import AdvertisementSection from '../../../../components/AdvertisementSection'
 import AdBanner from '../../../../components/AdBanner'
@@ -57,27 +57,12 @@ const Page = async ({ params }) => {
     const { category } = await params
     const decodedCategory = decodeURIComponent(category)
 
-    let newsRes = {};
-    try {
-        const data = await fetch(`${base_api_url}/api/news/category/${encodeURIComponent(decodedCategory)}`, {
-            next: { revalidate: 60 }
-        });
-        newsRes = await data.json();
-    } catch (e) {
-        console.error("Category fetch error:", e);
-    }
-    const { news = [], relatedNews = [] } = newsRes || {};
-
-    let allnews = {};
-    try {
-        const news_data = await fetch(`${base_api_url}/api/all/news`, {
-            next: { revalidate: 300 },
-        });
-        const parsed = await news_data.json();
-        allnews = parsed?.news || {};
-    } catch (e) {
-        console.error("All news fetch error:", e);
-    }
+    const [newsRes, allNewsRes] = await Promise.all([
+        fetchApi(`/api/news/category/${encodeURIComponent(decodedCategory)}`, 60),
+        fetchApi('/api/all/news'),
+    ]);
+    const news = newsRes?.news || [];
+    const allnews = allNewsRes?.news || {};
 
     let allnew = [];
     if (decodedCategory === 'all' || decodedCategory === 'latest' || decodedCategory === 'ALL') {

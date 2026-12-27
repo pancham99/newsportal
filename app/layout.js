@@ -1,9 +1,8 @@
 import "./globals.css";
 import Header from "../components/Header";
 import { AuthProvider } from "../context/AuthContext";
-import { base_api_url } from "../config/config";
+import { fetchApi } from "../utils/api";
 import Footer from '../components/Footer';
-import AdSenseScript from '../components/AdSenseScript';
 import GoogleAnalytics from "../components/GoogleAnalytics";
 export const metadata = {
   metadataBase: new URL("https://topbriefing.in"),
@@ -39,21 +38,12 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  let news = {};
-  try {
-    const news_data = await fetch(`${base_api_url}/api/all/news`, {
-      next: {
-        revalidate: 300
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (news_data.ok) {
-      const parsed = await news_data.json();
-      news = parsed?.news || {};
-    }
-  } catch (error) {
-    console.error("[RootLayout] News fetch failed:", error.message);
-  }
+  const [newsData, categoryData] = await Promise.all([
+    fetchApi("/api/all/news"),
+    fetchApi("/api/category/all"),
+  ]);
+  const news = newsData?.news || {};
+  const categories = categoryData?.categories || [];
 
   const organizationSchema = {
     '@context': 'https://schema.org',
@@ -94,10 +84,15 @@ export default async function RootLayout({ children }) {
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <link rel="preconnect" href="https://bakendtopbrefing.onrender.com" />
-        <link rel="dns-prefetch" href="https://bakendtopbrefing.onrender.com" />
-        <link rel="preconnect" href="https://bakendtopbrefing.onrender.com" />
-        <link rel="dns-prefetch" href="https://bakendtopbrefing.onrender.com" />
+        <link rel="preconnect" href="https://bakendtopbrefing.vercel.app" crossOrigin="anonymous" />
+
+        {/* Google AdSense: site verification and ads */}
+        <meta name="google-adsense-account" content="ca-pub-8439565499673815" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8439565499673815"
+          crossOrigin="anonymous"
+        />
       </head>
       <body>
         {/* Structured Data: Organization & WebSite Schemas */}
@@ -108,7 +103,7 @@ export default async function RootLayout({ children }) {
 
 
         <AuthProvider>
-          <Header />
+          <Header categories={categories} />
           <main>
             <div className="container mx-auto">
               <GoogleAnalytics />
@@ -118,11 +113,6 @@ export default async function RootLayout({ children }) {
           </main>
           <Footer news={news?.['राजनीति']} />
         </AuthProvider>
-
-        {/* Deferred Google AdSense loading */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8439565499673815"
-          crossorigin="anonymous"></script>
-        {/* <AdSenseScript /> */}
       </body>
     </html>
   );

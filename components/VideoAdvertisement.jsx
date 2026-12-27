@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import bgimage from '../assets/image.jpeg';
 import { base_api_url } from "../config/config"
 import ReactPlayer from "react-player";
+import useFetch from "../hooks/useFetch";
 import Title from './Title';
 import Image from 'next/image';
 
@@ -15,27 +16,16 @@ const VideoAdvertisement = ({
     loop = false,
     muted = false,
 }) => {
-    const [permostion, setPermostion] = useState([]);
+    const { data } = useFetch(`${base_api_url}/api/video/getall`);
+    const permostion = data?.data || [];
     const [hasMounted, setHasMounted] = useState(false);
 
     const advertisement = permostion?.filter(
         item => item?.videotype === 'advertisement' && item?.status !== 'deactive'
     );
 
-    const get_permostion = async () => {
-        try {
-            const res = await fetch(`${base_api_url}/api/video/getall`);
-            const data = await res.json();
-
-            setPermostion(data?.data);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
     useEffect(() => {
         setHasMounted(true);
-        get_permostion();
     }, []);
 
     if (!hasMounted) return null;

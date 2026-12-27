@@ -48,7 +48,7 @@ import RecentNews from "../../components/news/RecentNews";
 import Advertisement from "../../components/Advertisement";
 import AdvertisementComp from "../../components/AdvertisementComp";
 import Stories from "../../components/Stories"
-import { base_api_url } from "../../config/config"
+import { fetchApi } from "../../utils/api"
 import ShortVideos from "../../components/ShortVideos";
 import AdvertisementSection from "../../components/AdvertisementSection";
 
@@ -57,20 +57,7 @@ import AdvertisementSection from "../../components/AdvertisementSection";
 
 
 const Page = async () => {
-  let news = {};
-  try {
-    const news_data = await fetch(`${base_api_url}/api/all/news`, {
-      next: {
-        revalidate: 300
-      },
-    });
-    if (news_data.ok) {
-      const data = await news_data.json();
-      news = data?.news || {};
-    }
-  } catch (error) {
-    console.error("Topnews fetch error:", error.message);
-  }
+  const news = (await fetchApi("/api/all/news"))?.news || {};
 
 
 
