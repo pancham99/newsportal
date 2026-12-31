@@ -1,339 +1,199 @@
-import Image from "next/image";
-import VideoAdvertisement from '../../../components/VideoAdvertisement';
-import moment from 'moment-timezone';
-import { getNews } from '../../../utils/getNews';
-import Breadcrumb from '../../../components/Breadcrumb';
-import Title from '../../../components/Title';
-import AdBanner from '../../../components/AdBanner';
-import CommentForm from '../../../components/CommentForm';
-import NewsDescription from '../../../components/news/NewsDescription';
-import { getImageUrl } from "../../../utils/imageUrl";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import JsonLd from "../../../components/ui/JsonLd";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs";
+import NewsImage from "../../../components/ui/NewsImage";
+import SectionHeading from "../../../components/ui/SectionHeading";
+import AdSlot from "../../../components/ui/AdSlot";
+import ArticleBody from "../../../components/news/ArticleBody";
+import ShareBar from "../../../components/news/ShareBar";
+import NewsRail from "../../../components/news/NewsRail";
+import CommentForm from "../../../components/CommentForm";
+import { StoryCard } from "../../../components/news/cards";
+import { getArticle, getRailData } from "../../../lib/api/news";
+import { pageMetadata, newsArticleSchema, breadcrumbSchema } from "../../../lib/seo";
+import {
+  formatDateTime,
+  toIso,
+  stripHtml,
+  truncate,
+  wordCount,
+  readingMinutes,
+  safeDecode,
+} from "../../../lib/format";
+import {
+  EDITORIAL_TEAM,
+  absoluteUrl,
+  newsPath,
+  categoryPath,
+  categoryLabel,
+  searchPath,
+} from "../../../config/site";
 
+/** Plain-text summary used for the meta description and structured data. */
+function describe(article, plainBody) {
+  return truncate(article.summary || plainBody, 160);
+}
 
 export async function generateMetadata({ params }) {
-    const { slug } = await params;
-    const { news } = await getNews(slug);
-    const cleanDescription = (news?.description || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
-    const shortDesc = cleanDescription.slice(0, 155) || 'Top Briefing पर पढ़ें ताजा हिंदी खबरें।';
-    const canonicalUrl = `https://topbriefing.in/news/${slug}`;
-    const newsImage = news?.image || 'https://topbriefing.in/topbrefing-mobile.public\connect.netmeds.com.png';
-    const articleTitle = news?.title || 'Top Briefing - Hindi News';
-    const keywords = [
-        news?.category,
-        news?.writerName,
-        ...(Array.isArray(news?.keywords) ? news.keywords : []),
-        'Top Briefing',
-        'Hindi News',
-        'Breaking News',
-        'ताजा खबर',
-        news?.category ? `${news.category} समाचार` : null,
-        news?.category ? `${news.category} news` : null,
-    ].filter(Boolean).join(', ');
+  const { slug } = await params;
+  const { article } = await getArticle(safeDecode(slug));
 
-    return {
-        title: `${articleTitle} | Top Briefing`,
-        description: shortDesc,
-        keywords,
-        authors: [{ name: news?.writerName || 'Top Briefing Editorial Team' }],
-        alternates: {
-            canonical: canonicalUrl,
-        },
-        robots: {
-            index: true,
-            follow: true,
-            googleBot: {
-                index: true,
-                follow: true,
-                'max-image-preview': 'large',
-                'max-snippet': -1,
-                'max-video-preview': -1,
-            },
-        },
-        openGraph: {
-            title: `${articleTitle} | Top Briefing`,
-            description: shortDesc,
-            url: canonicalUrl,
-            siteName: 'Top Briefing',
-            locale: 'hi_IN',
-            type: 'article',
-            publishedTime: news?.createdAt,
-            modifiedTime: news?.updatedAt || news?.createdAt,
-            authors: [news?.writerName || 'Top Briefing Editorial Team'],
-            section: news?.category,
-            tags: Array.isArray(news?.keywords) ? news.keywords : [],
-            images: [{
-                url: newsImage,
-                width: 1200,
-                height: 630,
-                alt: articleTitle,
-            }],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            site: '@topbriefing',
-            creator: '@topbriefing',
-            title: `${articleTitle} | Top Briefing`,
-            description: shortDesc,
-            images: [newsImage],
-        },
-    };
+  if (!article) {
+    return { title: "खबर नहीं मिली", robots: { index: false, follow: true } };
+  }
+
+  return pageMetadata({
+    title: article.title,
+    description: describe(article, stripHtml(article.bodyHtml)),
+    path: newsPath(article.slug),
+    image: article.image,
+    imageAlt: article.title,
+    keywords: article.keywords.slice(0, 12),
+    type: "article",
+    article,
+  });
 }
 
+export default async function ArticlePage({ params }) {
+  const { slug } = await params;
+  const [{ article, related }, rail] = await Promise.all([
+    getArticle(safeDecode(slug)),
+    getRailData(),
+  ]);
 
-function NewsArticleSchema({ news, slug }) {
-    const cleanDescription = (news?.description || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim().slice(0, 155);
-    const mainImg = news?.image || 'https://topbriefing.in/topbrefing-mobile.public\connect.netmeds.com.png';
+  // A missing story must be a real 404, not an empty page that gets indexed.
+  if (!article) notFound();
 
-    const schema = {
-        '@context': 'https://schema.org',
-        '@type': 'NewsArticle',
-        headline: news?.title,
-        description: cleanDescription,
-        image: [
-            mainImg,
-            mainImg,
-            mainImg
-        ],
-        datePublished: news?.createdAt,
-        dateModified: news?.updatedAt || news?.createdAt,
-        author: [{
-            '@type': 'Person',
-            name: news?.writerName || 'Top Briefing Editorial Team',
-            jobTitle: 'News Writer',
-            url: 'https://topbriefing.in',
-            worksFor: {
-                '@type': 'NewsMediaOrganization',
-                name: 'Top Briefing',
-                url: 'https://topbriefing.in'
-            }
-        }],
-        publisher: {
-            '@type': 'NewsMediaOrganization',
-            name: 'Top Briefing',
-            url: 'https://topbriefing.in',
-            logo: {
-                '@type': 'ImageObject',
-                url: 'https://topbriefing.in/topbrefing-mobile.png',
-                width: 600,
-                height: 60,
-            },
-            sameAs: [
-                'https://www.facebook.com/people/Top-Briefing/61552965021716/',
-                'https://www.instagram.com/topbriefing/',
-                'https://www.youtube.com/results?search_query=topbriefing',
-                'https://x.com/topbriefing'
-            ]
-        },
-        mainEntityOfPage: {
-            '@type': 'WebPage',
-            '@id': `https://topbriefing.in/news/${slug}`,
-        },
-        speakable: {
-            '@type': 'SpeakableSpecification',
-            cssSelector: ['h1', '.prose']
-        },
-        articleSection: news?.category,
-        keywords: Array.isArray(news?.keywords) ? news.keywords.join(', ') : (news?.category || ''),
-        inLanguage: 'hi',
-        isAccessibleForFree: true,
-    };
-    return (
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-    );
-}
+  const plainBody = stripHtml(article.bodyHtml);
+  const description = describe(article, plainBody);
+  const url = absoluteUrl(newsPath(article.slug));
+  const wasUpdated =
+    article.updatedAt &&
+    article.publishedAt &&
+    new Date(article.updatedAt) - new Date(article.publishedAt) > 5 * 60 * 1000;
 
-function BreadcrumbSchema({ category, title, slug }) {
-    const schema = {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://topbriefing.in' },
-            { '@type': 'ListItem', position: 2, name: category, item: `https://topbriefing.in/news/category/${encodeURIComponent(category)}` },
-            { '@type': 'ListItem', position: 3, name: title, item: `https://topbriefing.in/news/${slug}` },
-        ],
-    };
-    return (
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-    );
-}
+  const crumbs = [
+    article.category && { name: categoryLabel(article.category), href: categoryPath(article.category) },
+    { name: article.title },
+  ].filter(Boolean);
 
-const Details = async ({ params }) => {
-    const { slug } = await params;
-    const { news } = await getNews(slug);
-    const formattedDate = moment.utc(news?.createdAt).tz("Asia/Kolkata").format("DD MMM YYYY");
-    const formattedTime = moment.utc(news?.createdAt).tz("Asia/Kolkata").format("hh:mm A");
+  return (
+    <div className="site-container pb-4">
+      <JsonLd
+        data={[
+          newsArticleSchema(article, { description, words: wordCount(plainBody) }),
+          breadcrumbSchema([
+            article.category && { name: categoryLabel(article.category), path: categoryPath(article.category) },
+            { name: article.title, path: newsPath(article.slug) },
+          ].filter(Boolean)),
+        ]}
+      />
 
-    return (
-        <article>
-            {/* Structured Data */}
-            <NewsArticleSchema news={news} slug={slug} />
-            <BreadcrumbSchema category={news?.category} title={news?.title} slug={slug} />
+      <Breadcrumbs items={crumbs} />
 
-            {/* Breadcrumb Nav */}
-            <div className="bg-white shadow-sm py-3">
-                <div className="px-4 md:px-8 w-full">
-                    <Breadcrumb one={news?.category} two={news?.title?.slice(0, 40)} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          <article className="card overflow-hidden">
+            <header className="px-4 pt-5 sm:px-7 sm:pt-7">
+              {article.category && (
+                <Link
+                  href={categoryPath(article.category)}
+                  className="inline-block rounded bg-brand-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-brand-700"
+                >
+                  {categoryLabel(article.category)}
+                </Link>
+              )}
+
+              <h1 className="mt-3 text-[1.625rem] font-extrabold leading-snug text-ink sm:text-4xl sm:leading-tight">
+                {article.title}
+              </h1>
+
+              {article.summary && (
+                <p className="article-summary mt-3 text-lg leading-relaxed text-ink-soft">{article.summary}</p>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-gray-100 py-3">
+                <div className="text-sm text-ink-muted">
+                  <p className="font-bold text-ink">{article.writerName || EDITORIAL_TEAM}</p>
+                  <p className="mt-0.5 flex flex-wrap gap-x-2">
+                    {article.publishedAt && (
+                      <time dateTime={toIso(article.publishedAt)}>{formatDateTime(article.publishedAt)}</time>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span>{readingMinutes(plainBody)} मिनट में पढ़ें</span>
+                  </p>
+                  {wasUpdated && (
+                    <p className="mt-0.5">
+                      अपडेट: <time dateTime={toIso(article.updatedAt)}>{formatDateTime(article.updatedAt)}</time>
+                    </p>
+                  )}
                 </div>
-            </div>
+                <ShareBar url={url} title={article.title} />
+              </div>
+            </header>
 
-            <div className="bg-slate-200 w-full">
-                <div className="px-4 md:px-8 w-full py-8">
-                    <div className="flex flex-wrap">
-                        {/* ── Main Article Column ── */}
-                        <div className="w-full xl:w-8/12">
-                            <div className="w-full pr-0 xl:pr-4">
-                                <div className="bg-white rounded-sm overflow-hidden">
-                                    {/* Hero Image — LCP element: priority load, explicit dimensions */}
-                                    {news?.image && (
-                                        <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
-                                            <Image
-                                                src={getImageUrl(news?.image)}
-                                                // src={news.image}
-                                                alt={news?.title || 'News Image'}
-                                                fill
-                                                priority
-                                                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 66vw, 800px"
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                    )}
+            {article.image && (
+              <figure className="mt-5 sm:px-7">
+                <NewsImage
+                  src={article.image}
+                  alt={article.title}
+                  width={1200}
+                  priority
+                  zoom={false}
+                  sizes="(max-width: 1024px) 100vw, 820px"
+                  className="sm:rounded-lg"
+                />
+              </figure>
+            )}
 
-                                    {/* Article Content */}
-                                    <div className="flex flex-col gap-y-4 px-4 md:px-6 py-6">
-                                        {/* Category tag */}
-                                        <div>
-                                            <span className="inline-block bg-red-700 text-white text-xs font-semibold px-3 py-1 rounded-sm">
-                                                {news?.category}
-                                            </span>
-                                        </div>
+            <div className="px-4 py-6 sm:px-7">
+              <ArticleBody html={article.bodyHtml} />
 
-                                        {/* Headline — h1 for SEO */}
-                                        <h1 className="text-2xl md:text-3xl text-gray-800 font-bold leading-snug">
-                                            {news?.title}
-                                        </h1>
-
-                                        {/* Author / Date meta */}
-                                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 border-b border-gray-100 pb-4">
-                                            {news?.writerName && (
-                                                <span className="font-medium text-gray-700">✍️ {news.writerName}</span>
-                                            )}
-                                            <time dateTime={news?.createdAt}>
-                                                🕐 {formattedDate} · {formattedTime}
-                                            </time>
-                                        </div>
-
-                                        <div className="prose prose-sm max-w-none text-gray-700 leading-relaxed">
-                                            <NewsDescription description={news?.description} />
-                                        </div>
-
-
-                                        {/* ── Like & Comments ── */}
-                                        <CommentForm news={news} />
-                                        {/* ── In-article ad (shows between meta and body) ── */}
-
-                                         <div className="bg-white p-3 rounded-sm">
-                                        <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        {/* <a
-                                            href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=MSW06DEC26EMAIL"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                           
-                                            title="Click to compose email in Gmail"
-                                            className="h-full w-full flex justify-center"
-                                        >
-                                            <Image
-                                                src="/netmeds+_free.png"
-                                                alt="Gmail Icon"
-                                                width={330}
-                                                height={220}
-                                                className="inline-block object-contain h-96 w-96 flex justify-center"
-                                            />
-
-                                        </a> */}
-
-                                        {/* <AdBanner
-                                            adSlot="8002892607"
-                                            adFormat="vertical"
-                                            style={{ minHeight: 250 }}
-                                        /> */}
-                                    </div>
-                                        {/* <AdBanner
-                                            adSlot="8002892607"
-                                            adFormat="fluid"
-                                            className="my-2"
-                                        /> */}
-                                        {/* Article body */}
-                                        {/* ── Below-article ad ── */}
-                                        {/* <div className="mt-4 pt-4 border-t border-gray-100">
-                                            <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-
-                                            
-                                            <AdBanner
-                                                adSlot="8002892607"
-                                                adFormat="auto"
-                                                className="w-full"
-                                            />
-                                        </div> */}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ── Sidebar Column ── */}
-                        <div className="w-full xl:w-4/12 mt-6 xl:mt-0">
-                            <div className="w-full pl-0 xl:pl-4">
-                                <div className="flex flex-col gap-6">
-                                    <div className="w-full bg-white pt-4 rounded-sm">
-                                        <div className="pl-4">
-                                            <Title title="Recent Videos" />
-                                        </div>
-                                        <div className="p-3">
-                                            <VideoAdvertisement />
-                                        </div>
-                                    </div>
-
-                                    {/* ── Sidebar sticky ad ── */}
-                                    <div className="bg-white p-3 rounded-sm">
-                                        <p className="text-xs text-gray-400 text-center mb-1">Advertisement</p>
-                                        {/* <a
-                                            href="https://tarcdevelopersgurgaon.com/discovery/?utm_source=google&utm_medium=demandgen&utm_campaignid=24407378317&utm_campaign=Tarc-ishva-DG-(IM)&utm_adgroupid=203102465162&utm_adid=829632448521&utm_targetid=&utm_device=c&utm_loc_interest=9075215&utm_loc_physical=9061779&gclid=Cj0KCQiAiJXYBhD_ARIsAAx2AHk8bX4Rxl3WCNP1vvgs-06WO8RLNViQ2NASCJY_Fnm9aNEgbe6D20gaAgNqEALw_wcB&gad_source=0&gad_campaignid=24407378317"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            
-                                            title="Click to compose email in Gmail"
-                                            className="h-full w-full"
-                                        >
-                                            <Image
-                                                src="/BigRock.png"
-                                                alt="Gmail Icon"
-                                                width={330}
-                                                height={220}
-                                                className="inline-block object-contain h-full w-full"
-                                            />
-
-                                        </a> */}
-
-                                        <AdBanner
-                                            adSlot="8002892607"
-                                            adFormat="vertical"
-                                            style={{ minHeight: 250 }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
+              {article.keywords.length > 0 && (
+                <div className="mt-8 border-t border-gray-100 pt-5">
+                  <h2 className="kicker mb-3">संबंधित विषय</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {article.keywords.slice(0, 10).map((keyword) => (
+                      <li key={keyword}>
+                        <Link href={searchPath(keyword)} rel="nofollow" className="chip">
+                          {keyword}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-            </div>
-        </article>
-    );
-};
+              )}
 
-export default Details;
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5">
+                <p className="text-sm font-bold text-ink">यह खबर शेयर करें</p>
+                <ShareBar url={url} title={article.title} />
+              </div>
+            </div>
+          </article>
+
+          <AdSlot className="mt-6" />
+
+          <section aria-label="प्रतिक्रिया" className="mt-6">
+            <CommentForm news={{ _id: article.id }} />
+          </section>
+
+          {related.length > 0 && (
+            <section aria-label="संबंधित खबरें" className="mt-8">
+              <SectionHeading title="ये भी पढ़ें" />
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {related.slice(0, 6).map((item) => (
+                  <li key={item.slug} className="flex">
+                    <StoryCard item={item} showCategory={false} className="w-full" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <NewsRail trending={rail.trending} latest={rail.latest} exclude={[article, ...related]} />
+      </div>
+    </div>
+  );
+}

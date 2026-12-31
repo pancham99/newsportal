@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Login from "../../components/Login";
 import Register from "../../components/Register";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 
 import { useAuth } from "../../context/AuthContext";
-import { base_api_url } from "../../config/config";
+import { loginUser, signupUser } from "../../lib/api/client";
 const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
   const { login } = useAuth();
@@ -15,7 +14,7 @@ const AuthPage = () => {
 
   const handleLogin = async (form) => {
     try {
-      const { data } = await axios.post(`${base_api_url}/api/user/sing`, form);
+      const data = await loginUser(form);
       if (data.success === true) {
         login(data.user, data.token); // updates context + localStorage in one shot
         router.back(); // go back to the page they came from (e.g. the news article)
@@ -27,8 +26,7 @@ const AuthPage = () => {
 
   const handleRegister = async (form) => {
     try {
-      const { data } = await axios.post(`${base_api_url}/api/user/sinup`, form);
-      
+      await signupUser(form);
     //   toast.success("Registration successful");
       setIsLogin(true);
     } catch (err) {

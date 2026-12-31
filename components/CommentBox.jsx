@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
-import { base_api_url } from "../config/config";
+import { addComment } from "../lib/api/client";
 
 const CommentBox = ({ newsId, onCommentAdded }) => {
   const { user, openModal } = useAuth();
@@ -30,7 +29,7 @@ const CommentBox = ({ newsId, onCommentAdded }) => {
     try {
       setLoading(true);
       setError("");
-      await axios.post(`${base_api_url}/api/comment/add`, {
+      await addComment({
         newsId,
         userId: user._id,
         userName: user.name,

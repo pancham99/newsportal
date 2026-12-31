@@ -2,8 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { getToken, onMessage } from "firebase/messaging";
 import { getFcmMessaging } from "../utils/firebase";
-import { base_api_url, getBaseApiUrl } from "../config/config";
-import axios from "axios";
+import { saveFcmToken } from "../lib/api/client";
 
 export function useFcmToken() {
   const [token, setToken] = useState(null);
@@ -130,7 +129,6 @@ export function useFcmToken() {
         };
 
         // Send token to backend API (resolves live Vercel URL or local LAN IP as appropriate)
-        const targetApiUrl = getBaseApiUrl();
         const payload = {
           fcmToken: currentToken,
           email: userEmail || undefined,
@@ -140,18 +138,9 @@ export function useFcmToken() {
           longitude: userLocation?.longitude || undefined,
         };
 
-        try {
-          await axios.post(`${targetApiUrl}/api/fcm/save-token`, payload);
-        } catch (postErr) {
-          if (targetApiUrl !== 'https://bakendtopbrefing.onrender.com') {
-            console.warn("Local backend unreachable, registering FCM token with live backend fallback...");
-            await axios.post('https://bakendtopbrefing.onrender.com/api/fcm/save-token', payload);
-          } else {
-            throw postErr;
-          }
-        }
+        // Retries against the fallback backend if the primary is unreachable.
+        await saveFcmToken(payload);
 
-        console.log("✅ FCM Token successfully registered with backend");
         setLoading(false);
         return { success: true, token: currentToken };
       } else {
@@ -173,7 +162,6 @@ export function useFcmToken() {
       getFcmMessaging().then((messaging) => {
         if (messaging) {
           unsub = onMessage(messaging, (payload) => {
-            console.log("Foreground FCM Message received:", payload);
             const title = payload.notification?.title || payload.data?.title || "Top Briefing News Update";
             const body = payload.notification?.body || payload.data?.body || "Read the latest story on Top Briefing.";
             const icon = payload.notification?.icon || payload.data?.icon || "https://www.topbriefing.in/logo-square-badge.png";

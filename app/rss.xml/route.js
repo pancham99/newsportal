@@ -1,75 +1,62 @@
-import { base_api_url } from "../../config/config";
-import { SITE_URL } from "../../config/site";
+import { getLatestNews, getRecentNews, uniqueBySlug } from "../../lib/api/news";
+import { escapeXml, isValidSitemapSlug } from "../../utils/sitemapHelpers";
+import { getImageUrl } from "../../utils/imageUrl";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  EDITORIAL_TEAM,
+  LOGO_URL,
+  absoluteUrl,
+  newsPath,
+} from "../../config/site";
 
-export const revalidate = 900; // 15 mins revalidation
+export const revalidate = 600;
 
 export async function GET() {
-  let newsList = [];
-  try {
-    const res = await fetch(`${base_api_url}/api/latest/news`, {
-      next: { revalidate: 900 },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      newsList = Array.isArray(data?.latestNews) ? data.latestNews : [];
-    }
-  } catch (err) {
-    console.error("RSS feed news fetch error:", err);
-  }
+  const [latest, recent] = await Promise.all([getLatestNews(), getRecentNews()]);
+  const items = uniqueBySlug([...latest, ...recent])
+    .filter((item) => isValidSitemapSlug(item.slug))
+    .slice(0, 50);
 
-  const itemsXml = newsList.slice(0, 50).map((item) => {
-    const pubDate = item?.createdAt ? new Date(item.createdAt).toUTCString() : new Date().toUTCString();
-    const title = (item?.title || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&apos;");
-    
-    const rawDesc = item?.shortDescription || item?.description || item?.metaDescription || "";
-    const description = rawDesc
-      .replace(/<[^>]*>?/gm, "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&apos;")
-      .trim();
+  const itemsXml = items
+    .map((item) => {
+      const link = escapeXml(absoluteUrl(newsPath(item.slug)));
+      const published = new Date(item.publishedAt || Date.now()).toUTCString();
+      const image = item.image ? getImageUrl(item.image, 1200) : LOGO_URL;
 
-    const slug = String(item?.slug || "").trim();
-    const link = `${SITE_URL}/news/${slug}`;
-    const imageUrl = item?.image || `${SITE_URL}/topbrefing-mobile.png`;
-
-    return `
+      return `
     <item>
-      <title>${title}</title>
+      <title>${escapeXml(item.title)}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
-      <pubDate>${pubDate}</pubDate>
-      <description>${description}</description>
-      <category>${item?.category || "न्यूज़"}</category>
-      <author>${item?.writerName || "Top Briefing Editorial Team"}</author>
-      <media:content url="${imageUrl}" medium="image" />
+      <pubDate>${published}</pubDate>
+      <description>${escapeXml(item.summary)}</description>
+      ${item.category ? `<category>${escapeXml(item.category)}</category>` : ""}
+      <dc:creator>${escapeXml(item.writerName || EDITORIAL_TEAM)}</dc:creator>
+      <media:content url="${escapeXml(image)}" medium="image" />
     </item>`;
-  }).join("");
+    })
+    .join("");
 
-  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Top Briefing - Latest Hindi News &amp; Live Updates</title>
+    <title>${escapeXml(SITE_TITLE)}</title>
     <link>${SITE_URL}</link>
-    <description>Top Briefing પર पढ़ें ताजा हिंदी खबरें, ब्रेकिंग न्यूज़, राजनीति, खेल, मनोरंजन, व्यापार और तकनीक की लाइव अपडेट।</description>
+    <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>hi</language>
-    <copyright>Copyright ${new Date().getFullYear()} Top Briefing</copyright>
-    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-    ${itemsXml}
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <copyright>Copyright ${new Date().getFullYear()} ${escapeXml(SITE_NAME)}</copyright>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />${itemsXml}
   </channel>
 </rss>`;
 
-  return new Response(rssXml, {
+  return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=900, stale-while-revalidate=600",
+      "Cache-Control": "public, s-maxage=600, stale-while-revalidate=600",
     },
   });
 }

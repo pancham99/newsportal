@@ -5,8 +5,7 @@ import { FaBookmark, FaBell, FaStar, FaPlay, FaFacebook, FaApple } from "react-i
 import { FiUser, FiLock, FiEye, FiEyeOff, FiMail } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useFcmToken } from "../hooks/useFcmToken";
-import { base_api_url } from "../config/config";
-import axios from "axios";
+import { loginUser, signupUser, addSubscriber } from "../lib/api/client";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -118,7 +117,7 @@ const SubscribeModal = () => {
 
     try {
       if (mode === "login") {
-        const { data } = await axios.post(`${base_api_url}/api/user/sing`, {
+        const data = await loginUser({
           email: formData.email,
           password: formData.password,
         });
@@ -133,7 +132,7 @@ const SubscribeModal = () => {
           setErrorMessage(data.message || "Invalid credentials");
         }
       } else if (mode === "signup") {
-        const { data } = await axios.post(`${base_api_url}/api/user/sinup`, {
+        await signupUser({
           name: formData.name || formData.email.split("@")[0],
           email: formData.email,
           password: formData.password,
@@ -144,22 +143,13 @@ const SubscribeModal = () => {
           setModalMode("login");
         }, 1200);
       } else if (mode === "subscribe") {
-        const form = new FormData();
-        form.append("email", formData.email);
-        if (location?.formatAddress) form.append("formatAddress", location.formatAddress);
-        if (location?.latitude) form.append("latitude", location.latitude);
-        if (location?.longitude) form.append("longitude", location.longitude);
-        const res = await fetch(`${base_api_url}/api/add/subscriber`, {
-          method: "POST",
-          body: form,
-        });
-        const data = await res.json();
-        
+        const data = await addSubscriber({ email: formData.email, location });
+
         if (enablePush) {
           await subscribeToPush(formData.email, location);
         }
 
-        setSuccessMessage(data.message || "Subscribed successfully!");
+        setSuccessMessage(data?.message || "Subscribed successfully!");
         setTimeout(() => {
           closeModal();
         }, 1200);
