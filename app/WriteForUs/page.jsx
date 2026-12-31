@@ -1,4 +1,12 @@
-"use client";
+import { pageMetadata } from "../../lib/seo";
+
+export const metadata = pageMetadata({
+  title: "हमारे लिए लिखें (Write for Us)",
+  description:
+    "Top Briefing के लिए लिखें। बिज़नेस, मार्केटिंग, स्टार्टअप, SEO, टेक और दूसरे विषयों पर अपना गेस्ट पोस्ट भेजने के नियम और तरीका जानें।",
+  path: "/WriteForUs",
+});
+
 export default function WriteForUs() {
   return (
     <div className="min-h-screen space-y-4 px-4">

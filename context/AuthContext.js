@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { getBaseApiUrl } from "../config/config";
+import { trackVisit } from "../lib/api/client";
 
 const SubscribeModal = dynamic(() => import("../components/SubscribeModal"), {
   ssr: false,
@@ -22,8 +22,8 @@ export const AuthProvider = ({ children }) => {
 
   const [location, setLocation] = useState(null);
   const [loadingLocation, setLoadingLocation] = useState(true);
-  const [city, setCity] = useState('city loading...');
-  console.log("location", location);
+  // Empty until a real city is known; the header simply hides it otherwise.
+  const [city, setCity] = useState('');
 
   // Read from localStorage once on mount
   useEffect(() => {
@@ -39,8 +39,10 @@ export const AuthProvider = ({ children }) => {
 
 
   useEffect(() => {
-    if (!navigator.geolocation)
-      return alert("please allow location to continue..");
+    if (!navigator.geolocation) {
+      setLoadingLocation(false);
+      return;
+    }
     setLoadingLocation(true);
 
     navigator.geolocation.getCurrentPosition(async (position) => {
@@ -50,8 +52,6 @@ export const AuthProvider = ({ children }) => {
       if (accuracy && accuracy > 2000) {
         //  console.warn(`Approximate location rejected (Accuracy radius: ${accuracy}m). Precise location required.`);
         setLoadingLocation(false);
-        setCity("Exact Location Required");
-        alert("Notice: You selected 'Approximate Location'. TopBriefing requires 'Precise / Exact Location' to deliver local news. Please click the tune/lock icon in your browser address bar and enable 'Precise Location'.");
         return;
       }
 
@@ -67,7 +67,7 @@ export const AuthProvider = ({ children }) => {
           accuracy,
         };
         setLocation(locObj);
-        setCity(data.address?.city || data.address?.town || data.address?.village || 'Unknown');
+        setCity(data.address?.city || data.address?.town || data.address?.village || '');
         setLoadingLocation(false);
 
         // Send visitor analytics with formatAddress and deviceId to backend database
@@ -96,8 +96,7 @@ export const AuthProvider = ({ children }) => {
           else if (/Windows/i.test(ua)) deviceName = "Windows PC";
           else if (/Linux/i.test(ua)) deviceName = "Linux PC";
 
-          const apiBase = getBaseApiUrl();
-          const payload = JSON.stringify({
+          const payload = {
             latitude,
             longitude,
             formatAddress,
@@ -107,20 +106,10 @@ export const AuthProvider = ({ children }) => {
             language: typeof navigator !== "undefined" ? navigator.language : "",
             screenWidth: typeof window !== "undefined" ? window.screen?.width : 0,
             screenHeight: typeof window !== "undefined" ? window.screen?.height : 0
-          });
+          };
 
-          const sendAnalytics = (baseUrl) =>
-            fetch(`${baseUrl}/api/news/click`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: payload
-            });
-
-          sendAnalytics(apiBase).catch(() => {
-            if (apiBase !== 'https://bakendtopbrefing.onrender.com') {
-              sendAnalytics('https://bakendtopbrefing.onrender.com').catch(() => { });
-            }
-          });
+          // Retries against the fallback backend if the primary is unreachable.
+          trackVisit(payload).catch(() => { });
         } catch (e) {
           // silent fallback
         }
@@ -134,11 +123,6 @@ export const AuthProvider = ({ children }) => {
         const errMsg = err?.message || (err?.code === 1 ? "Permission denied" : err?.code === 2 ? "Position unavailable" : err?.code === 3 ? "Timeout" : "Unknown location error");
         console.warn("Location request status:", errMsg);
         setLoadingLocation(false);
-        if (err?.code === 1) {
-          setCity("Location Denied");
-        } else {
-          setCity("Location Unavailable");
-        }
       },
       {
         enableHighAccuracy: true,

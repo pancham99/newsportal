@@ -1,13 +1,12 @@
+import { pageMetadata } from "../../lib/seo";
 import React from "react";
 
-export const metadata = {
-  title: "Privacy Policy | Top Briefing - Hindi News Portal",
+export const metadata = pageMetadata({
+  title: "प्राइवेसी पॉलिसी",
   description:
-    "Read the Privacy Policy of Top Briefing. Learn how we collect, protect, and use data, and our compliance with Google AdSense and cookie policies.",
-  alternates: {
-    canonical: "https://topbriefing.in/privacy",
-  },
-};
+    "Top Briefing की प्राइवेसी पॉलिसी पढ़ें। जानें कि हम आपका डेटा कैसे इकट्ठा, सुरक्षित और इस्तेमाल करते हैं, और Google AdSense व कुकी नीतियों का पालन कैसे करते हैं।",
+  path: "/privacy",
+});
 
 export default function PrivacyPolicyPage() {
   return (

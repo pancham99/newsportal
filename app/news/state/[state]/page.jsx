@@ -1,172 +1,80 @@
-// REMOVE 'use client'
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import JsonLd from "../../../../components/ui/JsonLd";
+import ListingPage from "../../../../components/news/ListingPage";
+import { getStateNews, getRailData } from "../../../../lib/api/news";
+import { pageMetadata, breadcrumbSchema, collectionSchema } from "../../../../lib/seo";
+import { safeDecode } from "../../../../lib/format";
+import { STATE_PAGES, statePath } from "../../../../config/site";
 
-import React from 'react'
-import { fetchApi } from '../../../../utils/api'
-import SimpleDetailsNewsCard from '../../../../components/news/items/SimpleDetailsNewsCard'
-import Search from '../../../../components/Search'
-import Title from '../../../../components/Title'
-import NewsCard from '../../../../components/news/items/NewsCard'
-import PopularNews from '../../../../components/news/PopularNews'
-import VideoPlayer from '../../../../components/VideoPlayer'
-import Advertisement from '../../../../components/Advertisement'
+function texts(state) {
+  return {
+    title: `${state} समाचार: ${state} की ताज़ा खबरें`,
+    heading: `${state} की ताज़ा खबरें`,
+    description: `${state} की ताज़ा खबरें, ब्रेकिंग न्यूज़ और लाइव अपडेट हिंदी में। ${state} के हर ज़िले और शहर की बड़ी खबर Top Briefing पर पढ़ें।`,
+  };
+}
 
 export async function generateMetadata({ params }) {
-    const { state } = await params
-    const decodedState = decodeURIComponent(state)
-    const canonicalUrl = `https://topbriefing.in/news/state/${state}`
+  const { state: raw } = await params;
+  const state = safeDecode(raw);
+  const { title, description } = texts(state);
+  const items = await getStateNews(state);
 
-    return {
-        title: `${decodedState} समाचार - ताजा हिंदी खबरें | Top Briefing`,
-        description: `Top Briefing पर पढ़ें ${decodedState} की ताजा खबरें, ब्रेकिंग न्यूज़ और लाइव अपडेट। ${decodedState} से जुड़ी सभी बड़ी खबरें हिंदी में।`,
-        keywords: [
-            decodedState,
-            `${decodedState} news`,
-            `${decodedState} समाचार`,
-            `${decodedState} खबर`,
-            `${decodedState} ताजा खबर`,
-            `${decodedState} ब्रेकिंग न्यूज़`,
-            'State News', 'Hindi News', 'Breaking News', 'Top Briefing',
-            'ताजा हिंदी खबरें', 'भारत राज्य समाचार',
-        ].join(', '),
-        alternates: { canonical: canonicalUrl },
-        robots: {
-            index: true,
-            follow: true,
-            googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-        },
-        openGraph: {
-            title: `${decodedState} समाचार - ताजा हिंदी खबरें | Top Briefing`,
-            description: `${decodedState} की ताजा खबरें, ब्रेकिंग न्यूज़ और लाइव कवरेज — Top Briefing पर।`,
-            url: canonicalUrl,
-            siteName: 'Top Briefing',
-            locale: 'hi_IN',
-            type: 'website',
-            images: [{ url: 'https://topbriefing.in/topbrefing-mobile.png', width: 1200, height: 630, alt: `${decodedState} News - Top Briefing` }],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            site: '@topbriefing',
-            creator: '@topbriefing',
-            title: `${decodedState} समाचार | Top Briefing`,
-            description: `${decodedState} की ताजा खबरें और लाइव अपडेट — Top Briefing पर।`,
-            images: ['https://topbriefing.in/topbrefing-mobile.png'],
-        },
-    }
+  return pageMetadata({
+    title,
+    description,
+    path: statePath(state),
+    image: items[0]?.image,
+    imageAlt: title,
+    keywords: [state, `${state} समाचार`, `${state} न्यूज़`, `${state} की ताज़ा खबर`, "राज्य समाचार"],
+    // Keep empty state pages out of the index until they have stories.
+    index: items.length > 0,
+  });
 }
 
-async function getNewsByState(stateName) {
-    const data = await fetchApi(`/api/news/state/${encodeURIComponent(stateName)}`, 60);
-    return data?.news || [];
+export default async function StatePage({ params }) {
+  const { state: raw } = await params;
+  const state = safeDecode(raw);
+
+  const [items, rail] = await Promise.all([getStateNews(state), getRailData()]);
+  if (!STATE_PAGES.includes(state) && items.length === 0) notFound();
+
+  const { title, heading, description } = texts(state);
+  const path = statePath(state);
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          breadcrumbSchema([{ name: state, path }]),
+          collectionSchema({ name: title, description, path, items }),
+        ]}
+      />
+      <ListingPage
+        title={heading}
+        description={description}
+        crumbs={[{ name: "राज्य" }, { name: state }]}
+        items={items}
+        rail={rail}
+        emptyTitle={`${state} की कोई खबर अभी उपलब्ध नहीं है।`}
+      >
+        <nav aria-label="राज्य चुनें" className="mb-5">
+          <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {STATE_PAGES.map((name) => (
+              <li key={name} className="shrink-0">
+                <Link
+                  href={statePath(name)}
+                  aria-current={name === state ? "page" : undefined}
+                  className={name === state ? "chip !border-brand-600 !bg-brand-600 !text-white" : "chip"}
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </ListingPage>
+    </>
+  );
 }
-
-const Page = async ({ params }) => {
-    const { state } = await params;
-    const decodedCategory = decodeURIComponent(state);
-    const news = await getNewsByState(decodedCategory);
-
-    const breadcrumbSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://topbriefing.in' },
-            { '@type': 'ListItem', position: 2, name: decodedCategory, item: `https://topbriefing.in/news/state/${state}` },
-        ],
-    };
-
-    const collectionSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: `${decodedCategory} समाचार - Top Briefing`,
-        description: `${decodedCategory} राज्य की ताजा खबरें, ब्रेकिंग न्यूज़ और लाइव अपडेट।`,
-        url: `https://topbriefing.in/news/state/${state}`,
-        mainEntity: {
-            '@type': 'ItemList',
-            numberOfItems: news.length,
-            itemListElement: news.slice(0, 10).map((item, index) => ({
-                '@type': 'ListItem',
-                position: index + 1,
-                url: `https://topbriefing.in/news/${item.slug || 'detail'}`,
-                name: item.title,
-            })),
-        },
-    };
-
-    return (
-        <div className='bg-slate-200 w-full'>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, collectionSchema]) }}
-            />
-            <div className='px-4 md:px-8 w-full py-8'>
-                <h1 className='text-xl font-bold text-gray-800 mb-4'>
-                    {decodedCategory} - ताजा हिंदी खबरें
-                </h1>
-                <div className='flex flex-wrap'>
-
-                    {/* Left Section */}
-                    <div className='w-full xl:w-8/12'>
-                        <div className='w-full pr-0 xl:pr-4'>
-
-                            {
-                                news?.length === 0 ? (
-                                    <div className='text-center text-gray-600 text-lg py-10'>
-                                        📰 कोई न्यूज़ उपलब्ध नहीं है।
-                                    </div>
-                                ) : (
-                                    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'>
-                                        {
-                                            news?.map((tems, i) => (
-                                                <SimpleDetailsNewsCard news={tems} key={i} type='details-news' height={200} />
-                                            ))
-                                        }
-                                    </div>
-                                )
-                            }
-
-                        </div>
-                    </div>
-
-                    {/* Right Section */}
-                    <div className='w-full xl:w-4/12'>
-                        <div className='w-full pl-0 xl:pl-4'>
-                            <div className='flex flex-col gap-8'>
-                                <Search />
-                                <div className='w-full flex-col gap-y-[14px] bg-white pt-4'>
-                                    <div className='pl-4'>
-                                        <Title title='Recent news' />
-                                    </div>
-                                    <div className='grid grid-cols-1 gap-y-3'>
-                                        {
-                                            news?.length === 0 ? (
-                                                <div className='text-center text-gray-500 py-6'>कोई न्यूज़ उपलब्ध नहीं है।</div>
-                                            ) : (
-                                                news?.map((tems, i) => <NewsCard news={tems} key={i} />)
-                                            )
-                                        }
-                                    </div>
-                                </div>
-
-                                <div className='p-4 bg-white'>
-                                    <div className="p-6">
-                                        {/* <h1 className="text-2xl font-bold mb-4">Top Briefing</h1> */}
-                                        <Advertisement one={'1'} advertisement={'advertisement'}/>
-                                        {/* <VideoPlayer url="https://www.youtube.com/shorts/FSuGjn4MKDY" /> */}
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div className='pt-8'>
-                    <PopularNews type='Popular news' />
-                </div>
-            </div>
-        </div>
-
-    )
-}
-
-export default Page;

@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { useAuth } from "../context/AuthContext";
-import { useRouter } from "next/navigation";
-import { base_api_url } from "../config/config";
+import { fetchLikeStatus, toggleLike } from "../lib/api/client";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 
 const LikeButton = ({ newsId }) => {
-  const { user } = useAuth();
-  const router = useRouter();
+  const { user, openModal } = useAuth();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -19,12 +16,9 @@ const LikeButton = ({ newsId }) => {
     if (!newsId) return;
     const fetchLikes = async () => {
       try {
-        const url = user
-          ? `${base_api_url}/api/like/${newsId}?userId=${user._id}`
-          : `${base_api_url}/api/like/${newsId}`;
-        const { data } = await axios.get(url);
-        setLikeCount(data.likeCount || 0);
-        setLiked(data.liked || false);
+        const status = await fetchLikeStatus(newsId, user?._id);
+        setLikeCount(status.likeCount);
+        setLiked(status.liked);
       } catch (err) {
         console.error("Fetch likes error:", err);
       }
@@ -34,7 +28,7 @@ const LikeButton = ({ newsId }) => {
 
   const handleToggle = async () => {
     if (!user) {
-      router.push("/authPage");
+      openModal("login");
       return;
     }
     if (loading) return;
@@ -46,10 +40,7 @@ const LikeButton = ({ newsId }) => {
 
     try {
       setLoading(true);
-      const { data } = await axios.post(`${base_api_url}/api/like/toggle`, {
-        newsId,
-        userId: user._id,
-      });
+      const data = await toggleLike(newsId, user._id);
       // Sync with server response
       setLiked(data.liked);
       setLikeCount(data.likeCount);
@@ -72,14 +63,15 @@ const LikeButton = ({ newsId }) => {
           ? "bg-red-50 border-red-300 text-red-600"
           : "bg-white border-gray-200 text-gray-600 hover:border-red-300 hover:text-red-500"
         } disabled:opacity-70`}
-      title={user ? (liked ? "Like हटाएं" : "Like करें") : "Like करने के लिए लॉगिन करें"}
+      aria-pressed={liked}
+      title={user ? (liked ? "पसंद हटाएं" : "पसंद करें") : "पसंद करने के लिए लॉगिन करें"}
     >
       {liked ? (
         <AiFillHeart className="text-red-500 text-lg" />
       ) : (
         <AiOutlineHeart className="text-lg" />
       )}
-      <span>{likeCount > 0 ? likeCount : ""} {liked ? "Liked" : "Like"}</span>
+      <span>{likeCount > 0 ? likeCount : ""} {liked ? "पसंद किया" : "पसंद करें"}</span>
     </button>
   );
 };

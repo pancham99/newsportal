@@ -1,10 +1,11 @@
+import { pageMetadata } from "../../lib/seo";
 import React from "react";
 
-export const metadata = {
-  title: "Top Briefing - Terms & Policies",
-  description:
-    "About, Privacy Policy, Disclaimer and Terms & Conditions of Top Briefing.",
-};
+export const metadata = pageMetadata({
+  title: "नियम, शर्तें और अस्वीकरण",
+  description: "Top Briefing के इस्तेमाल के नियम और शर्तें, अस्वीकरण और नीतियां।",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

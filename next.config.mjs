@@ -89,6 +89,18 @@ const nextConfig = {
         destination: '/',
         permanent: true,
       },
+      // Old search URL (it used to fall through to the article route).
+      {
+        source: '/news/search',
+        destination: '/search',
+        permanent: true,
+      },
+      // "all" was never a real section.
+      {
+        source: '/news/category/all',
+        destination: '/topnews',
+        permanent: true,
+      },
     ]
   },
   env: {

@@ -1,10 +1,10 @@
 /**
- * Reject malformed slugs (character-by-character dash segments, spaces, XML/URL unsafe chars).
- * Matches canonical news URLs used across the site.
+ * Reject malformed slugs (single characters, character-by-character dash
+ * segments, spaces, XML/URL unsafe characters) so they never reach a sitemap.
  */
 export function isValidSitemapSlug(slug) {
   const trimmed = String(slug || "").trim();
-  if (!trimmed) return false;
+  if (trimmed.length < 3) return false;
 
   if (/[&<>"'\s]/.test(trimmed)) return false;
   if (/[;:!?]/.test(trimmed)) return false;
@@ -18,7 +18,12 @@ export function isValidSitemapSlug(slug) {
   return true;
 }
 
-export function buildAbsoluteUrl(siteUrl, path) {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${siteUrl.replace(/\/$/, "")}${normalizedPath}`;
+/** Escapes text for use inside XML elements and attributes. */
+export function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }

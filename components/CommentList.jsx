@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { FaUserCircle, FaTrash } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import CommentBox from "./CommentBox";
-import { base_api_url } from "../config/config";
-import moment from "moment";
+import { fetchComments as loadComments, deleteComment } from "../lib/api/client";
+import { timeAgo } from "../lib/format";
 
 const CommentList = ({ newsId }) => {
   const { user } = useAuth();
@@ -16,8 +15,7 @@ const CommentList = ({ newsId }) => {
 
   const fetchComments = async () => {
     try {
-      const { data } = await axios.get(`${base_api_url}/api/comment/get/${newsId}`);
-      setComments(data.comments || []);
+      setComments(await loadComments(newsId));
     } catch (err) {
       console.error("Fetch comments error:", err);
     } finally {
@@ -32,9 +30,7 @@ const CommentList = ({ newsId }) => {
   const handleDelete = async (commentId) => {
     if (!user) return;
     try {
-      await axios.delete(`${base_api_url}/api/comment/delete/${commentId}`, {
-        data: { userId: user._id },
-      });
+      await deleteComment(commentId, user._id);
       setComments((prev) => prev.filter((c) => c._id !== commentId));
     } catch (err) {
       console.error("Delete comment error:", err);
@@ -47,7 +43,7 @@ const CommentList = ({ newsId }) => {
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mt-6">
       {/* Header */}
       <h2 className="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-        🗨️ कमेंट्स
+        कमेंट्स
         {comments.length > 0 && (
           <span className="text-xs bg-red-100 text-red-600 font-semibold px-2 py-0.5 rounded-full">
             {comments.length}
@@ -84,14 +80,15 @@ const CommentList = ({ newsId }) => {
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-gray-400">
-                      {moment(c.createdAt).fromNow()}
+                      {timeAgo(c.createdAt)}
                     </span>
                     {/* Delete — only for comment owner */}
                     {user && user._id === c.userId?.toString() && (
                       <button
                         onClick={() => handleDelete(c._id)}
                         className="text-gray-300 hover:text-red-500 transition"
-                        title="Delete"
+                        title="कमेंट हटाएं"
+                        aria-label="कमेंट हटाएं"
                       >
                         <FaTrash size={11} />
                       </button>
