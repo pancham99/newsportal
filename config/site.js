@@ -77,11 +77,11 @@ export const STATE_PAGES = [
 ];
 
 export const COMPANY_LINKS = [
-  { name: "हमारे बारे में", href: "/about" },
-  { name: "संपर्क करें", href: "/contact" },
-  { name: "हमारे लिए लिखें", href: "/WriteForUs" },
-  { name: "प्राइवेसी पॉलिसी", href: "/privacy" },
-  { name: "नियम और अस्वीकरण", href: "/terms" },
+  { name: "About Us", href: "/about" },
+  { name: "Contact Us", href: "/contact" },
+  { name: "Write for Us", href: "/WriteForUs" },
+  { name: "Privacy Policy", href: "/privacy" },
+  { name: "Terms and Conditions", href: "/terms" },
 ];
 
 export const STATIC_SITEMAP_PAGES = [

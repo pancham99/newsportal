@@ -125,7 +125,7 @@ export default function Footer({ categories = [], latest = [] }) {
         </div>
 
         <p className="site-container pb-6 text-center text-xs text-white/50">
-          © {new Date().getFullYear()} {SITE_NAME}. सर्वाधिकार सुरक्षित।
+          © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
       </div>
     </footer>

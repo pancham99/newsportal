@@ -194,8 +194,35 @@ export default async function HomePage() {
                 </ul>
               </section>
             )}
+            <aside aria-label="विज्ञापन" className={`card min-w-0 overflow-hidden p-2 `}>
+                <p className="mb-1 text-center text-[11px] uppercase tracking-wider text-gray-400">विज्ञापन</p>
+                {/* <AdBanner adSlot={ADSENSE_SLOT} adFormat={format} /> */}
 
-            <AdSlot format="rectangle" />
+                <div
+                  className={`adsense-wrapper flex w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-sm bg-gray-50/50 text-center `}
+                >
+                  <a
+                    href="https://www.netmeds.com/?source_attribution=NMS-Email&utm_source=NMSCus-Email&utm_medium=EmailB&utm_campaign=PB30DEC26EMAIL"
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    aria-label=""
+                    className="ad-fade block w-full max-w-[420px] overflow-hidden rounded-md transition-opacity hover:opacity-90 active:opacity-80"
+                  >
+                    <Image
+                      src="/netmadnewyer.png"
+                      alt="netmadnewyer"
+                      width="420"
+                      height="420"
+                      sizes="(max-width: 480px) 100vw, 420px"
+                      loading="lazy"
+                      className="block h-auto w-full"
+                    />
+                  </a>
+
+                </div>
+              </aside>
+
+            {/* <AdSlot format="rectangle" /> */}
 
             <section className="card p-4">
               <SectionHeading title="अपने राज्य की खबरें" />
@@ -212,6 +239,10 @@ export default async function HomePage() {
 
             <div className="lg:sticky lg:top-16">
               <AdSlot format="rectangle" />
+
+              
+
+
             </div>
           </aside>
         </div>
