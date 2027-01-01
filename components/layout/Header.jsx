@@ -285,6 +285,19 @@ export default function Header({ categories = [], today = "" }) {
           )}
         </div>
       </nav>
+
+      {/* ── Seasonal banner (remove once the New Year greeting is over) ── */}
+      <div className="bg-[#0a0f1f]">
+        <Image
+          src="/happy-new-year-2027.jpg"
+          alt={`${SITE_NAME} की ओर से नव वर्ष 2027 की शुभकामनाएं`}
+          width={1280}
+          height={200}
+          priority
+          sizes="(max-width: 1280px) 100vw, 1280px"
+          className="mx-auto h-auto w-full max-w-[1280px]"
+        />
+      </div>
     </>
   );
 }
